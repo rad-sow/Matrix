@@ -128,6 +128,35 @@ class Matrix:
                 tempMatrix[r][c] = self[r][c1 if c == c2 else c2 if c == c1 else c]
         return tempMatrix
 
+    def determinant(self):
+        """Returns the determinant of a square matrix"""
+        if not self.isSquare(): raise ValueError(f"Can't count the determinant of a non-square matrix")
+        if self.rows == 1:
+            return self[0][0]
+
+        if self.rows == 2:
+            return self[0][0] * self[1][1] - self[0][1] * self[1][0]
+
+        res = 0
+
+        for col in range(self.rows):
+            sub = [[0 for _ in range(self.rows - 1)] for _ in range(self.rows - 1)]
+
+            for i in range(1, self.rows):
+                subcol = 0
+
+                for j in range(self.rows):
+                    if j == col:
+                        continue
+
+                    sub[i - 1][subcol] = self[i][j]
+                    subcol += 1
+            sign = 1 if col % 2 == 0 else -1
+
+            res += sign * self[0][col] * self.determinant(sub)
+
+        return res
+
 
 def IDENTITY_MATRIX(size : int) -> Matrix:
     """Generate an identity matrix of size \"size\"\n\n
