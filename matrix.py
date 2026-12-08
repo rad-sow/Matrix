@@ -172,7 +172,7 @@ class Matrix:
     def project(self, target_type : type) -> Matrix:
         """Tries to project all values in a matrix to provided type if possible"""
         try:
-            return Matrix(self.rows, self.columns, [[target_type(self[r][c]) for r in range(self.rows)] for c in range(self.columns)])
+            return Matrix(self.rows, self.columns, [[target_type(self[r][c]) for c in range(self.columns)] for r in range(self.rows)])
         except:
             raise ValueError(f"Can't project this matrix to a ({target_type.__name__}) type")
 
