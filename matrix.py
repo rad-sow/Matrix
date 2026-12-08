@@ -113,22 +113,34 @@ class Matrix:
     def switch_rows(self, r1 : int, r2 : int) -> Matrix:
         """Return matrix with r1 and r2 switched without changing the original"""
         if r1 < 0 or r1 >= self.rows or r2 < 0 or r2 >= self.rows: raise ValueError(f"This matrix has {self.rows} rows")
-        tempMatrix = Matrix(self.rows, self.columns)
-        for r in range(self.rows):
-            for c in range(self.columns):
-                tempMatrix[r][c] = self[r2 if r == r1 else r1 if r == r2 else r][c]
-        return tempMatrix
+        return Matrix(self.rows, self.columns, [[self[r2 if r == r1 else r1 if r == r2 else r][c] for c in range(self.columns)] for r in range(self.rows)])
 
     def switch_columns(self, c1 : int, c2 : int) -> Matrix:
         """Return matrix with c1 and c2 switched without changing the original"""
         if c1 < 0 or c1 >= self.columns or c2 < 0 or c2 >= self.columns: raise ValueError(f"This matrix has {self.columns} columns")
-        tempMatrix = Matrix(self.rows, self.columns)
-        for r in range(self.rows):
-            for c in range(self.columns):
-                tempMatrix[r][c] = self[r][c1 if c == c2 else c2 if c == c1 else c]
-        return tempMatrix
+        return Matrix(self.rows, self.columns, [[self[r][c1 if c == c2 else c2 if c == c1 else c] for c in range(self.columns)] for r in range(self.rows)])
 
-    def determinant(self):
+    def multiply_row(self, row : int, value : float) -> Matrix:
+        """Return matrix with selected row multiplied by value"""
+        if row < 0 or row >= self.rows: raise ValueError(f"This matrix has {self.rows} rows")
+        return Matrix(self.rows, self.columns, [[self[r][c] * (value if r == row else 1) for c in range(self.columns)] for r in range(self.rows)])
+
+    def multiply_column(self, column : int, value : float) -> Matrix:
+        """Return matrix with selected column multiplied by value"""
+        if column < 0 or column >= self.rows: raise ValueError(f"This matrix has {self.column} columns")
+        return Matrix(self.rows, self.columns, [[self[r][c] * (value if c == column else 1) for c in range(self.columns)] for r in range(self.rows)])
+
+    def add_row(self, r1 : int, r2 : int, multiplier : float = 1):
+        """Return matrix where r1 = r1 + multiplier * r2"""
+        if r1 < 0 or r1 >= self.rows or r2 < 0 or r2 >= self.rows: raise ValueError(f"This matrix has {self.rows} rows")
+        return Matrix(self.rows, self.columns, [[self[r][c] + (self[r2][c] * multiplier if r == r1 else 0) for c in range(self.columns)] for r in range(self.rows)])
+
+    def add_column(self, c1 : int, c2 : int, multiplier : float = 1):
+        """Return matrix where c1 = c1 + multiplier * c2"""
+        if c1 < 0 or c1 >= self.rows or c2 < 0 or c2 >= self.rows: raise ValueError(f"This matrix has {self.columns} columns")
+        return Matrix(self.rows, self.columns, [[self[r][c] + (self[r][c2] * multiplier if c == c1 else 0) for c in range(self.columns)] for r in range(self.rows)])
+
+    def determinant(self) -> float:
         """Returns the determinant of a square matrix"""
         if not self.isSquare(): raise ValueError(f"Can't count the determinant of a non-square matrix")
         if self.rows == 1:
@@ -156,6 +168,13 @@ class Matrix:
             res += sign * self[0][col] * self.determinant(sub)
 
         return res
+
+    def project(self, target_type : type) -> Matrix:
+        """Tries to project all values in a matrix to provided type if possible"""
+        try:
+            return Matrix(self.rows, self.columns, [[target_type(self[r][c]) for r in range(self.rows)] for c in range(self.columns)])
+        except:
+            raise ValueError(f"Can't project this matrix to a ({target_type.__name__}) type")
 
 
 def IDENTITY_MATRIX(size : int) -> Matrix:
