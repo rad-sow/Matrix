@@ -1,3 +1,5 @@
+from math import isclose
+
 class Matrix:
     def __init__(self, rows : int, columns : int, matrix : list[list[float]] = [[]]):
         """Matrix constructor\n
@@ -22,11 +24,7 @@ class Matrix:
 
     def __str__(self):
         """Print out the matrix contents"""
-        res = ""
-        for r in self.matrix:
-            res += str(r)
-            res += "\n"
-        return res
+        return "\n".join(str([round(val, 10) + 0.0 for val in r]) for r in self.matrix) + "\n"
 
     def __repr__(self):
         """Matrix contents and parameters"""
@@ -40,7 +38,7 @@ class Matrix:
         if otherMatrix.rows != self.rows or otherMatrix.columns != self.columns: return False
         for r in range(self.rows):
             for c in range(self.columns):
-                if self[r][c] != otherMatrix[r][c]:
+                if not isclose(self[r][c], otherMatrix[r][c], rel_tol=1e-9, abs_tol=1e-12):
                     return False
         return True
 
@@ -130,44 +128,65 @@ class Matrix:
         if column < 0 or column >= self.rows: raise ValueError(f"This matrix has {self.column} columns")
         return Matrix(self.rows, self.columns, [[self[r][c] * (value if c == column else 1) for c in range(self.columns)] for r in range(self.rows)])
 
-    def add_row(self, r1 : int, r2 : int, multiplier : float = 1):
+    def add_row(self, r1 : int, r2 : int, multiplier : float = 1) -> Matrix:
         """Return matrix where r1 = r1 + multiplier * r2"""
         if r1 < 0 or r1 >= self.rows or r2 < 0 or r2 >= self.rows: raise ValueError(f"This matrix has {self.rows} rows")
         return Matrix(self.rows, self.columns, [[self[r][c] + (self[r2][c] * multiplier if r == r1 else 0) for c in range(self.columns)] for r in range(self.rows)])
 
-    def add_column(self, c1 : int, c2 : int, multiplier : float = 1):
+    def add_column(self, c1 : int, c2 : int, multiplier : float = 1) -> Matrix:
         """Return matrix where c1 = c1 + multiplier * c2"""
         if c1 < 0 or c1 >= self.rows or c2 < 0 or c2 >= self.rows: raise ValueError(f"This matrix has {self.columns} columns")
         return Matrix(self.rows, self.columns, [[self[r][c] + (self[r][c2] * multiplier if c == c1 else 0) for c in range(self.columns)] for r in range(self.rows)])
 
+    def sub_matrix(self, r_start : int, r_end : int, c_start : int, c_end : int) -> Matrix:
+        if r_start < 0 or r_start >= self.rows or r_end < 0 or r_end >= self.rows or c_start < 0 or c_start >= self.columns or c_end < 0 or c_end >= self.columns: raise ValueError(f"This matrix size is {self.rows}x{self.columns}")
+        return Matrix(r_end-r_start+1, c_end-c_start+1, [[self[r][c] for c in range(c_start, c_end+1)] for r in range(r_start, r_end+1)])
+
     def determinant(self) -> float:
         """Returns the determinant of a square matrix"""
-        if not self.isSquare(): raise ValueError(f"Can't count the determinant of a non-square matrix")
+        if not self.isSquare():
+            raise ValueError("Can't count the determinant of a non-square matrix")
+        if self.rows == 0:
+            return 1
         if self.rows == 1:
             return self[0][0]
-
         if self.rows == 2:
             return self[0][0] * self[1][1] - self[0][1] * self[1][0]
 
         res = 0
-
         for col in range(self.rows):
-            sub = [[0 for _ in range(self.rows - 1)] for _ in range(self.rows - 1)]
-
-            for i in range(1, self.rows):
-                subcol = 0
-
-                for j in range(self.rows):
-                    if j == col:
-                        continue
-
-                    sub[i - 1][subcol] = self[i][j]
-                    subcol += 1
+            sub_data = [
+                [self[i][j] for j in range(self.rows) if j != col]
+                for i in range(1, self.rows)
+            ]
+            sub_matrix = Matrix(self.rows - 1, self.rows - 1, sub_data)
             sign = 1 if col % 2 == 0 else -1
 
-            res += sign * self[0][col] * self.determinant(sub)
+            res += sign * self[0][col] * sub_matrix.determinant()
 
         return res
+
+    def inverse(self) -> Matrix:
+        if not self.isSquare(): raise ValueError(f"Can't invert a non-square matrix")
+        if self.determinant() == 0: raise ValueError(f"This matrix isn't invertible (det = 0)")
+
+        temp = self.extend(IDENTITY_MATRIX(self.rows))
+        for r in range(self.rows):
+            i = r+1
+            while temp[r][r] == 0:
+                temp = temp.switch_rows(r, i)
+                i+=1
+            temp = temp.multiply_row(r, 1/temp[r][r])
+            for x in range(r+1, self.rows):
+                if temp[x][r] == 0: continue
+                temp = temp.add_row(x, r, -temp[x][r])
+
+        for r in range(self.rows):
+            for x in range(0, r):
+                if temp[x][r] == 0: continue
+                temp = temp.add_row(x, r, -temp[x][r])
+        
+        return temp.sub_matrix(0, self.rows-1, self.rows, self.rows*2-1)
 
     def project(self, target_type : type) -> Matrix:
         """Tries to project all values in a matrix to provided type if possible"""
