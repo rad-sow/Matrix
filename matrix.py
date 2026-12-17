@@ -24,14 +24,25 @@ class Matrix:
 
     def __str__(self):
         """Print out the matrix contents"""
-        return "\n".join(str([round(val, 10) + 0.0 for val in r]) for r in self.matrix) + "\n"
+        return "\n".join(str([round(val, 10) for val in r]) for r in self.matrix) + "\n"
 
     def __repr__(self):
         """Matrix contents and parameters"""
-        res = f"RxC: {self.rows}x{self.columns}\n"
-        for r in self.matrix:
-            res += str(r)
-            res += "\n"
+        res = f"RxC: {self.rows}x{self.columns}\n{self}\ndet = "
+
+        try:
+            res += str(self.determinant())
+        except ValueError as e:
+            res += str(e)
+
+        res += "\nInverse:\n"
+
+        try:
+            inv = self.inverse()
+            res += str(inv)
+        except ValueError as e:
+            res += str(e)
+        
         return res
 
     def __eq__(self, otherMatrix : Matrix):
