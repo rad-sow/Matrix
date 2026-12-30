@@ -45,21 +45,21 @@ B = Matrix(2, 2, [
     [7, 8]
 ])
 
-print(A + B)    # addition
-print(A - B)    # substraction
-print(A * 2)    # scalar multiplication
-print(A * B)    # matrix multiplication
-print(A == B)   # comparison
+print(A + B)                            # addition
+print(A - B)                            # substraction
+print(A * 2)                            # scalar multiplication
+print(A * B)                            # matrix multiplication
+print(A == B)                           # comparison
 ```
 
 ### Determinant, inverse, transpose
 
 ```python
-det = A.determinant()   # -2
-inv = A.inverse()       # inverse via Gauss-Jordan elimination
-T = A.transpose()       # transposed copy
+det = A.determinant()                   # -2
+inv = A.inverse()                       # inverse via Gauss-Jordan elimination
+T = A.transpose()                       # transposed copy
 
-print(repr(A))          # prints dimensions, determinant, and inverse
+print(repr(A))                          # prints dimensions, determinant, and inverse
 ```
 
 ### Row, column and structural operations
