@@ -1,4 +1,5 @@
 from math import isclose
+from __future__ import annotations
 
 class Matrix:
     def __init__(self, rows : int, columns : int, matrix : list[list[float]] = [[]]):
@@ -103,7 +104,7 @@ class Matrix:
         tempMatrix = Matrix(self.columns, self.rows)
         for r in range(self.rows):
             for c in range(self.columns):
-                tempMatrix[r][c] = self[c][r]
+                tempMatrix[c][r] = self[r][c]
         return tempMatrix
 
     def fill(self, value : float) -> None:
@@ -136,7 +137,7 @@ class Matrix:
 
     def multiply_column(self, column : int, value : float) -> Matrix:
         """Return matrix with selected column multiplied by value"""
-        if column < 0 or column >= self.rows: raise ValueError(f"This matrix has {self.column} columns")
+        if column < 0 or column >= self.columns: raise ValueError(f"This matrix has {self.columns} columns")
         return Matrix(self.rows, self.columns, [[self[r][c] * (value if c == column else 1) for c in range(self.columns)] for r in range(self.rows)])
 
     def add_row(self, r1 : int, r2 : int, multiplier : float = 1) -> Matrix:
@@ -146,7 +147,7 @@ class Matrix:
 
     def add_column(self, c1 : int, c2 : int, multiplier : float = 1) -> Matrix:
         """Return matrix where c1 = c1 + multiplier * c2"""
-        if c1 < 0 or c1 >= self.rows or c2 < 0 or c2 >= self.rows: raise ValueError(f"This matrix has {self.columns} columns")
+        if c1 < 0 or c1 >= self.columns or c2 < 0 or c2 >= self.columns: raise ValueError(f"This matrix has {self.columns} columns")
         return Matrix(self.rows, self.columns, [[self[r][c] + (self[r][c2] * multiplier if c == c1 else 0) for c in range(self.columns)] for r in range(self.rows)])
 
     def sub_matrix(self, r_start : int, r_end : int, c_start : int, c_end : int) -> Matrix:
